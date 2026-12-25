@@ -8,9 +8,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import streamlit as st
-from sklearn.metrics import (accuracy_score, brier_score_loss, f1_score,
-                             matthews_corrcoef, precision_score, recall_score,
-                             roc_auc_score)
+from sklearn.metrics import (accuracy_score, balanced_accuracy_score,
+                             brier_score_loss, f1_score, matthews_corrcoef,
+                             precision_score, recall_score, roc_auc_score)
 
 # This file is in app/, so parents[1] is the project folder (stock-agent).
 ROOT = Path(__file__).resolve().parents[1]
@@ -53,9 +53,38 @@ def load_predictions(ticker: str) -> dict:
 def metrics(df: pd.DataFrame) -> dict:
     y, pred, p = df.y_true, df.y_pred, df.p_up
     return {"Accuracy": accuracy_score(y, pred),
+            "Balanced accuracy": balanced_accuracy_score(y, pred),
             "Precision": precision_score(y, pred, zero_division=0),
             "Recall": recall_score(y, pred, zero_division=0),
             "F1": f1_score(y, pred, zero_division=0),
             "MCC": matthews_corrcoef(y, pred),
             "AUC": roc_auc_score(y, p) if y.nunique() == 2 else np.nan,
             "Brier": brier_score_loss(y, p)}
+
+
+def baseline_metrics(df: pd.DataFrame) -> dict:
+    """Metrics of two simple reference strategies on the same test days.
+
+    Best constant guess: always predict the more common direction. It uses the
+    test labels, so it is a hindsight reference that a model should beat.
+    Persistence: predict that today's direction repeats yesterday's actual
+    direction (known at time t). It needs one earlier day, so it has one row less.
+    AUC and Brier need probabilities, so they are left empty for baselines.
+    """
+    y = df["y_true"].reset_index(drop=True)
+    constant = pd.DataFrame({"y_true": y, "y_pred": int(y.mean() >= 0.5)})
+    persistence = pd.DataFrame({"y_true": y.iloc[1:].reset_index(drop=True),
+                                "y_pred": y.iloc[:-1].reset_index(drop=True)})
+    out = {}
+    for name, frame in {"Best constant guess": constant,
+                        "Persistence (yesterday's direction)": persistence}.items():
+        t, p = frame.y_true, frame.y_pred
+        out[name] = {"Test days": len(frame),
+                     "Accuracy": accuracy_score(t, p),
+                     "Balanced accuracy": balanced_accuracy_score(t, p),
+                     "Precision": precision_score(t, p, zero_division=0),
+                     "Recall": recall_score(t, p, zero_division=0),
+                     "F1": f1_score(t, p, zero_division=0),
+                     "MCC": matthews_corrcoef(t, p),
+                     "AUC": np.nan, "Brier": np.nan}
+    return out

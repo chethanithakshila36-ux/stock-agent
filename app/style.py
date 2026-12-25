@@ -65,3 +65,12 @@ def metric_card(label: str, value: str, colour: str | None = None) -> None:
         f'<div class="card"><div class="card-label">{label}</div>'
         f'<div class="card-value" style="{style}">{value}</div></div>',
         unsafe_allow_html=True)
+
+
+
+# Neutral colours used to tell models apart in charts (never the UP / DOWN colours)
+MODEL_COLOURS = {"Naive": "#8794A8", "ARIMA": "#5E6E86", "Random Forest": "#4B7BEC",
+                 "LSTM": "#1F4E8C", "GRU": "#2F8F6B"}
+BASELINE_COLOUR = "#A3ABB8"
+
+
