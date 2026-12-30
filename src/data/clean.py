@@ -14,9 +14,13 @@ def clean(raw, splits, start=START, end=END):
     df = pd.DataFrame({"date": pd.to_datetime(raw["Date"].str[:10]),
                        "close": raw["Close"], "volume": raw["Volume"]})
     df = df.sort_values("date").drop_duplicates("date")
+    # Yahoo copies the last trading day onto closed days (same close and volume)
+    df = df[(df.volume > 0) & (df.close > 0)]
+    stale = df.close.eq(df.close.shift()) & df.volume.eq(df.volume.shift())
+    df = df[~stale].copy()
     for split_date, ratio in splits:
         df.loc[df.date < split_date, "close"] /= ratio
-    keep = df.date.between(start, end) & (df.volume > 0) & (df.close > 0)
+    keep = df.date.between(start, end)
     return df.loc[keep, ["date", "close"]].reset_index(drop=True)
 
 
