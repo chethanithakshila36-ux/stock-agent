@@ -6,6 +6,8 @@ import pandas as pd
 START, END = "2015-01-01", "2025-12-31"
 # (first trading day at the new price, shares per old share)
 SPLITS = {"JKH": [("2024-10-31", 10)]}
+# MELS was listed on 30 Dec 2016; older rows are Distilleries (DIST) prices
+STARTS = {"MELS": "2016-12-30"}
 
 
 def clean(raw, splits, start=START, end=END):
@@ -20,7 +22,8 @@ def clean(raw, splits, start=START, end=END):
 
 if __name__ == "__main__":
     ticker = sys.argv[1]
-    out = clean(pd.read_csv(f"data/raw/{ticker}_yahoo.csv"), SPLITS.get(ticker, []))
+    out = clean(pd.read_csv(f"data/raw/{ticker}_yahoo.csv"), SPLITS.get(ticker, []),
+                start=STARTS.get(ticker, START))
     out.to_csv(f"data/processed/{ticker}_close.csv", index=False, float_format="%.4f")
     print("Rows:", len(out), "|", out.date.min().date(), "to", out.date.max().date())
     jumps = out[out.close.pct_change().abs() > 0.2]

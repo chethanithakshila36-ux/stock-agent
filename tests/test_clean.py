@@ -1,6 +1,6 @@
 import pandas as pd
 
-from src.data.clean import clean
+from src.data.clean import SPLITS, STARTS, clean
 
 
 def test_split_adjusted_and_non_trading_days_removed():
@@ -12,3 +12,15 @@ def test_split_adjusted_and_non_trading_days_removed():
     })
     out = clean(raw, [("2024-10-31", 10)])
     assert list(out.close) == [21.25, 21.25]
+
+
+def test_configured_jkh_split():
+    raw = pd.DataFrame({"Date": ["2024-10-30", "2024-10-31"],
+                        "Close": [212.5, 21.25], "Volume": [100, 100]})
+    assert list(clean(raw, SPLITS["JKH"]).close) == [21.25, 21.25]
+
+
+def test_mels_rows_before_listing_are_removed():
+    raw = pd.DataFrame({"Date": ["2016-09-30", "2017-01-05"],
+                        "Close": [237.1, 57.3], "Volume": [100, 100]})
+    assert list(clean(raw, [], start=STARTS["MELS"]).close) == [57.3]
