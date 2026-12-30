@@ -11,3 +11,6 @@ Research prototype. Not financial advice.
     python -m venv .venv
     .venv\Scripts\activate
     pip install -r requirements.txt
+
+## Data
+Source: Yahoo Finance. Run: python -m src.data.download JKH, then python -m src.data.clean JKH
