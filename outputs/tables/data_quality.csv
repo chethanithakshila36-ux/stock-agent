@@ -1,0 +1,6 @@
+ticker,first_date,rows,unchanged,unchanged_pct,zero_volume,gaps_over_5,longest_gap
+JKH,2015-01-02,2560,240,9.4,167,3,35
+COMB,2015-01-02,2576,273,10.6,156,2,35
+SAMP,2015-01-02,2565,193,7.5,167,2,35
+LIOC,2015-12-15,2340,305,13.0,165,2,35
+MELS,2017-01-05,2068,298,14.4,185,2,35
