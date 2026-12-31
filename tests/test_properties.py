@@ -1,7 +1,7 @@
 ﻿import numpy as np
 import pandas as pd
 
-from src.diagnostics.properties import arch_p, hurst, property_table
+from src.diagnostics.properties import arch_p, hurst, property_tables
 
 
 def noise(n=2000):
@@ -27,6 +27,9 @@ def test_future_prices_do_not_change_past_rows():
     df = pd.DataFrame({"date": dates, "close": close})
     changed = df.copy()
     changed.loc[300:, "close"] *= 2
-    before = property_table(df)
+    before, before_lags = property_tables(df)
+    after, after_lags = property_tables(changed)
     past = before.window_end < df.date[300]
-    pd.testing.assert_frame_equal(before[past], property_table(changed)[past])
+    past_lags = before_lags.window_end < df.date[300]
+    pd.testing.assert_frame_equal(before[past], after[past])
+    pd.testing.assert_frame_equal(before_lags[past_lags], after_lags[past_lags])

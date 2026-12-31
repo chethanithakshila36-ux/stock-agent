@@ -1,10 +1,11 @@
-﻿"""Build the rolling property table: stationarity, Hurst and ARCH."""
+﻿"""Build the rolling property tables for every stock."""
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from statsmodels.stats.diagnostic import het_arch
 
+from src.diagnostics.correlation import lag_table, seasonal_strength
 from src.diagnostics.stationarity import TICKERS, rolling_stationarity
 
 
@@ -25,14 +26,20 @@ def arch_p(returns, nlags=5):
                     result_object=False)[1]
 
 
-def property_table(df, window=250, step=21):
-    """One row per window. Each window uses only returns up to window_end."""
+def property_tables(df, window=250, step=21):
+    """Return (properties, lags). Each window uses only data up to window_end."""
     table = rolling_stationarity(df, window, step)
     returns = np.log(df["close"]).diff().iloc[1:].to_numpy()
     ends = range(window, len(returns) + 1, step)
-    table["hurst"] = [hurst(returns[end - window:end]) for end in ends]
-    table["arch_p"] = [arch_p(returns[end - window:end]) for end in ends]
-    return table
+    parts = [returns[end - window:end] for end in ends]
+    lags = [lag_table(part) for part in parts]
+    table["hurst"] = [hurst(part) for part in parts]
+    table["seasonal_strength"] = [seasonal_strength(part) for part in parts]
+    table["acf_lag1"] = [t.acf.iloc[0] for t in lags]
+    table["arch_p"] = [arch_p(part) for part in parts]
+    for t, day in zip(lags, table.window_end):
+        t.insert(0, "window_end", day)
+    return table, pd.concat(lags, ignore_index=True)
 
 
 if __name__ == "__main__":
@@ -40,7 +47,9 @@ if __name__ == "__main__":
     out.mkdir(parents=True, exist_ok=True)
     for ticker in TICKERS:
         data = pd.read_csv(f"data/processed/{ticker}_close.csv")
-        table = property_table(data)
+        table, lags = property_tables(data)
         table.to_csv(out / f"{ticker}.csv", index=False)
-        print(f"{ticker}: mean Hurst {table.hurst.mean():.2f}, "
-              f"ARCH effect {(table.arch_p < 0.05).mean():.0%}")
+        lags.to_csv(out / f"{ticker}_acf.csv", index=False)
+        print(f"{ticker}: seasonal {table.seasonal_strength.mean():.2f}, "
+              f"lag-1 ACF {table.acf_lag1.mean():.2f}, "
+              f"lag 1 significant {lags[lags.lag == 1].significant.mean():.0%}")
