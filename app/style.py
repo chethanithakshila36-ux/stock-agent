@@ -16,6 +16,14 @@ NAVY, BLUE = "#1B365D", "#4B7BEC"
 # Only for UP / DOWN / ABSTAIN, never for telling models apart
 DECISION_COLOURS = {"UP": "#16A34A", "DOWN": "#DC2626", "ABSTAIN": "#D97706"}
 
+# Plotly colour cycle. NAVY and dark green are almost invisible on the dark card,
+# so dark mode uses lighter tints of the same colours (checked in
+# tests/test_style_colours.py).
+CHART_COLOURS = {
+    "dark": [BLUE, "#94A3B8", "#3FA37E", "#8DA9D9"],
+    "light": [BLUE, "#475569", "#1E4D3B", NAVY],
+}
+
 # Scheduled regular hours. Holiday list is incomplete: check the CSE calendar.
 OPEN_TIME, CLOSE_TIME = time(9, 30), time(14, 30)
 KNOWN_HOLIDAYS = {date(2026, 12, 23), date(2026, 12, 25)}
@@ -40,11 +48,12 @@ def load_css() -> None:
 
 def set_plotly_template() -> None:
     p = get_palette()
+    mode = "light" if p is PALETTES["light"] else "dark"
     pio.templates["agent"] = go.layout.Template(layout=dict(
         paper_bgcolor=p["card"], plot_bgcolor=p["card"],
         font=dict(color=p["text"]),
         xaxis=dict(gridcolor=p["border"]), yaxis=dict(gridcolor=p["border"]),
-        colorway=[BLUE, p["muted"], p["green"], NAVY],
+        colorway=CHART_COLOURS[mode],
     ))
     pio.templates.default = "agent"
 
