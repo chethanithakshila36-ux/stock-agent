@@ -10,7 +10,7 @@ Removed rows:
 
 | Stock | First date | Rows | Notes |
 |---|---|---|---|
-| JKH | 2015-01-02 | 2561 | Adjusted for 10-for-1 split on 2024-10-31 (to be confirmed with CSE) |
+| JKH | 2015-01-02 | 2560 | Adjusted for 10-for-1 split on 2024-10-31 (ratio confirmed; rows during the trading halt removed) |
 | COMB | 2015-01-02 | 2576 | No jumps over 20% |
 | SAMP | 2015-01-02 | 2565 | Yahoo prices already adjusted for the 2021 3-for-1 split |
 | LIOC | 2015-12-15 | 2340 | 228 earlier rows repeat one price, so they are not reliable |

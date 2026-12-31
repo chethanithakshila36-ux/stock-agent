@@ -31,3 +31,10 @@ def test_copied_rows_on_closed_days_are_removed():
                         "Close": [115.4, 115.4, 115.4, 110.0],
                         "Volume": [618327, 618327, 618327, 5000]})
     assert list(clean(raw, []).close) == [115.4, 110.0]
+
+
+def test_rows_inside_a_suspension_are_removed():
+    raw = pd.DataFrame({"Date": ["2024-10-28", "2024-11-01", "2024-11-07"],
+                        "Close": [212.5, 21.25, 21.5], "Volume": [1, 10, 20]})
+    out = clean(raw, [], suspended=[("2024-10-29", "2024-11-05")])
+    assert list(out.close) == [212.5, 21.5]
