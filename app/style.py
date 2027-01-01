@@ -13,8 +13,8 @@ PALETTES = {
               "text": "#0F172A", "muted": "#475569", "green": "#1E4D3B"},
 }
 NAVY, BLUE = "#1B365D", "#4B7BEC"
-# Only for UP / DOWN / ABSTAIN, never for telling models apart
-DECISION_COLOURS = {"UP": "#16A34A", "DOWN": "#DC2626", "ABSTAIN": "#D97706"}
+# Only for UP / NOT UP / ABSTAIN, never for telling models apart
+DECISION_COLOURS = {"UP": "#16A34A", "NOT UP": "#DC2626", "ABSTAIN": "#D97706"}
 
 # Plotly colour cycle. NAVY and dark green are almost invisible on the dark card,
 # so dark mode uses lighter tints of the same colours (checked in
