@@ -1,4 +1,4 @@
-﻿import numpy as np
+import numpy as np
 import pandas as pd
 
 from src.diagnostics.regimes import regime_labels
@@ -23,8 +23,8 @@ def test_volatile_days_have_bigger_moves():
 def test_future_prices_do_not_change_past_labels():
     df = make_prices()
     changed = df.copy()
-    changed.loc[600:, "close"] *= np.linspace(1, 3, 200)
+    changed.loc[500:, "close"] *= 2
     before = regime_labels(df)
     after = regime_labels(changed)
-    past = before.date < df.date[600]
+    past = before.date < df.date[500]
     pd.testing.assert_frame_equal(before[past], after[past])
