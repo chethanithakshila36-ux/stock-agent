@@ -78,5 +78,6 @@ with agent_col:
     if result.abstain_reason:
         st.warning(result.abstain_reason)
     with st.expander("Reasoning trace", expanded=True):
+        st.caption("DEMO: made-up model outputs and validation losses, not research results.")
         for number, step in enumerate(result.trace, start=1):
             st.write(f"{number}. {step}")
