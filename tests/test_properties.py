@@ -1,4 +1,4 @@
-﻿import numpy as np
+import numpy as np
 import pandas as pd
 
 from src.diagnostics.properties import arch_p, hurst, property_tables
@@ -26,10 +26,10 @@ def test_future_prices_do_not_change_past_rows():
     dates = pd.date_range("2020-01-01", periods=400).strftime("%Y-%m-%d")
     df = pd.DataFrame({"date": dates, "close": close})
     changed = df.copy()
-    changed.loc[300:, "close"] *= 2
+    changed.loc[293:, "close"] *= 2
     before, before_lags = property_tables(df)
     after, after_lags = property_tables(changed)
-    past = before.window_end < df.date[300]
-    past_lags = before_lags.window_end < df.date[300]
+    past = before.window_end <= df.date[292]
+    past_lags = before_lags.window_end <= df.date[292]
     pd.testing.assert_frame_equal(before[past], after[past])
     pd.testing.assert_frame_equal(before_lags[past_lags], after_lags[past_lags])

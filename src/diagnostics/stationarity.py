@@ -1,6 +1,5 @@
-﻿"""Rolling ADF and KPSS tests on daily log returns."""
+"""Rolling ADF and KPSS tests on daily log returns."""
 import warnings
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -27,15 +26,3 @@ def rolling_stationarity(df, window=250, step=21):
                                        result_object=False)[1],
                      "kpss_p": kpss_p})
     return pd.DataFrame(rows, columns=["window_end", "adf_p", "kpss_p"])
-
-
-if __name__ == "__main__":
-    out = Path("outputs/properties")
-    out.mkdir(parents=True, exist_ok=True)
-    for ticker in TICKERS:
-        data = pd.read_csv(f"data/processed/{ticker}_close.csv")
-        result = rolling_stationarity(data)
-        result.to_csv(out / f"{ticker}.csv", index=False)
-        print(f"{ticker}: {len(result)} windows, "
-              f"ADF stationary {(result.adf_p < 0.05).mean():.0%}, "
-              f"KPSS stationary {(result.kpss_p > 0.05).mean():.0%}")

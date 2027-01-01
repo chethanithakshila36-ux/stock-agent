@@ -1,4 +1,4 @@
-﻿import numpy as np
+import numpy as np
 import pandas as pd
 
 from src.diagnostics.stationarity import rolling_stationarity
@@ -19,8 +19,8 @@ def test_random_returns_look_stationary():
 def test_future_prices_do_not_change_past_rows():
     df = make_prices()
     changed = df.copy()
-    changed.loc[300:, "close"] *= 2
+    changed.loc[293:, "close"] *= 2
     before = rolling_stationarity(df)
     after = rolling_stationarity(changed)
-    past = before.window_end < df.date[300]
+    past = before.window_end <= df.date[292]
     pd.testing.assert_frame_equal(before[past], after[past])
