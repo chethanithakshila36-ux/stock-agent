@@ -1,4 +1,4 @@
-﻿"""Long-only backtest of UP signals. DOWN and ABSTAIN mean holding cash.
+"""Long-only backtest of UP signals. NOT UP and ABSTAIN mean holding cash.
 
 The signal made at the close of day t is traded at that close. Cash earns
 nothing and dividends are not counted.
@@ -40,6 +40,16 @@ def backtest(preds, prices, horizon=1, cost_bps=COST_BPS):
     return table
 
 
+def risk(equity):
+    """Sharpe ratio (zero rate) and worst fall from a peak, from equity values."""
+    equity = np.concatenate([[1.0], np.asarray(equity, dtype=float)])
+    r = equity[1:] / equity[:-1] - 1
+    spread = r.std(ddof=1) if len(r) > 1 else 0.0
+    sharpe = r.mean() / spread * np.sqrt(TRADING_DAYS) if spread > 0 else np.nan
+    drawdown = (equity / np.maximum.accumulate(equity) - 1).min()
+    return sharpe, drawdown
+
+
 def summary(table):
     """Headline numbers for one backtest. The Sharpe ratio uses a zero rate."""
     r = table.net_return
@@ -47,9 +57,12 @@ def summary(table):
     peak = np.maximum.accumulate(equity)
     sharpe = (r.mean() / r.std() * np.sqrt(TRADING_DAYS)
               if r.std() > 0 else np.nan)
+    hold_sharpe, hold_drawdown = risk(table.buyhold_equity)
     return {"total_return": equity[-1] - 1,
             "buyhold_return": table.buyhold_equity.iloc[-1] - 1,
             "sharpe": sharpe,
             "max_drawdown": (equity / peak - 1).min(),
             "trades": int(table.trade.sum()),
-            "days_invested": table.position.mean()}
+            "days_invested": table.position.mean(),
+            "buyhold_sharpe": hold_sharpe,
+            "buyhold_max_drawdown": hold_drawdown}
