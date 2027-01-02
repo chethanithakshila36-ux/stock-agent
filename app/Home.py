@@ -1,4 +1,7 @@
 """Overview page (skeleton). All values are demonstration data."""
+import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -6,6 +9,9 @@ import streamlit as st
 
 from style import (DECISION_COLOURS, colombo_now, load_css, market_status,
                    metric_card, set_plotly_template)
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))  # project root
+from src.agent.decision import decide
 
 st.set_page_config(page_title="CSE Direction Agent", layout="wide")
 load_css()
@@ -24,6 +30,13 @@ def demo_prices() -> pd.DataFrame:
 with st.sidebar:
     ticker = st.selectbox("Stock", ["JKH", "COMB", "SAMP", "LIOC", "MELS"])
     horizon = st.selectbox("Horizon (trading days)", [1, 5, 10])
+    st.subheader("Demo model outputs")
+    st.caption("Made-up values to try the agent rules. No model is running.")
+    demo_p_up = {
+        "Random Forest": st.slider("Random Forest P(up)", 0.0, 1.0, 0.64, 0.01),
+        "LSTM": st.slider("LSTM P(up)", 0.0, 1.0, 0.60, 0.01),
+        "GRU": st.slider("GRU P(up)", 0.0, 1.0, 0.58, 0.01),
+    }
 
 now = colombo_now()
 st.title("CSE stock direction dashboard")
@@ -32,7 +45,10 @@ st.caption(f"{now:%d %b %Y, %H:%M} Sri Lanka time. Market: {market_status(now)} 
 st.warning("DEMO DATA: these values are not real CSE prices or research results.")
 
 prices = demo_prices()
-decision = "ABSTAIN"
+# Fixed made-up validation losses, only for this demonstration
+demo_loss = {"Random Forest": 0.680, "LSTM": 0.690, "GRU": 0.692}
+result = decide(demo_p_up, demo_loss, baseline_loss=0.693)
+decision = result.decision
 
 col1, col2, col3 = st.columns(3)
 with col1:
@@ -53,10 +69,15 @@ with chart_col:
 
 with agent_col:
     st.markdown(
-        '<div class="card agent"><div class="card-label">AI Agent Co-Pilot</div>'
+        '<div class="card agent"><div class="card-label">AI Agent Co-Pilot (demo)</div>'
         f'<div class="card-value" style="color:{DECISION_COLOURS[decision]}">'
-        f'{decision}</div>Status: demo mode, no model connected<br>'
-        'Confidence: not available<br>Uncertainty: not available<br>'
-        'Selected model: none</div>', unsafe_allow_html=True)
+        f'{decision}</div>Status: demo inputs, no model connected<br>'
+        f'Confidence: {result.confidence:.0%}<br>'
+        f'Uncertainty (model disagreement): {result.uncertainty:.3f}<br>'
+        f'Selected model: {result.selected_model}</div>', unsafe_allow_html=True)
+    if result.abstain_reason:
+        st.warning(result.abstain_reason)
     with st.expander("Reasoning trace", expanded=True):
-        st.write("No trained model is connected, so the agent abstains.")
+        st.caption("DEMO: made-up model outputs and validation losses, not research results.")
+        for number, step in enumerate(result.trace, start=1):
+            st.write(f"{number}. {step}")
