@@ -1,4 +1,4 @@
-"""Rule-based agent decision: UP, DOWN or ABSTAIN, with a reasoning trace."""
+"""Rule-based agent decision: UP, NOT UP or ABSTAIN, with a reasoning trace."""
 from dataclasses import dataclass
 
 import numpy as np
@@ -53,6 +53,6 @@ def decide(p_up: dict, val_loss: dict, baseline_loss: float,
     else:
         reason = ""
 
-    result = "ABSTAIN" if reason else ("UP" if p > 0.5 else "DOWN")
+    result = "ABSTAIN" if reason else ("UP" if p > 0.5 else "NOT UP")
     trace.append(f"Decision: {result}. {reason}".strip())
     return Decision(result, best, p, confidence, uncertainty, reason, trace)
