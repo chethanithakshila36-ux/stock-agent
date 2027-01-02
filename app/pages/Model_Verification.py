@@ -81,7 +81,10 @@ if not same:
 table = pd.DataFrame({name: metrics(df) for name, df in frames.items()}).T
 st.subheader("Metrics recalculated from predictions")
 st.dataframe(table.style.format("{:.3f}"))
-st.caption(f"Always-UP baseline accuracy on the same days: {first.y_true.mean():.3f}.")
+up_share = first.y_true.mean()
+guess = "UP" if up_share >= 0.5 else "NOT UP"
+st.caption(f"Best constant guess on the same days (chosen with hindsight): "
+           f"always {guess}, accuracy {max(up_share, 1 - up_share):.3f}.")
 
 model = st.selectbox("Inspect model", list(frames))
 df = frames[model]
