@@ -89,8 +89,8 @@ left, right = st.columns(2)
 with left:
     st.subheader("Confusion matrix")
     st.table(pd.DataFrame(confusion_matrix(df.y_true, df.y_pred, labels=[1, 0]),
-                          index=["Actual UP", "Actual DOWN"],
-                          columns=["Predicted UP", "Predicted DOWN"]))
+                        index=["Actual UP", "Actual NOT UP"],
+                        columns=["Predicted UP", "Predicted NOT UP"]))
 with right:
     wrong = df[df.y_true != df.y_pred]
     st.subheader(f"Incorrect predictions ({len(wrong)})")
