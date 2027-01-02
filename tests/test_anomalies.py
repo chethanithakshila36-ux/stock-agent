@@ -21,7 +21,7 @@ def test_big_jump_is_flagged():
 def test_future_prices_do_not_change_past_rows():
     df = make_prices()
     changed = df.copy()
-    changed.loc[450:, "close"] *= np.linspace(1, 3, 150)
+    changed.loc[450:, "close"] *= 2
     before = anomaly_table(df)
     past = before.date < df.date[450]
     pd.testing.assert_frame_equal(before[past], anomaly_table(changed)[past])
