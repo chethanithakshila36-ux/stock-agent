@@ -1,4 +1,4 @@
-﻿"""Build the rolling property tables for every stock."""
+"""Build the rolling property tables for every stock."""
 from pathlib import Path
 
 import numpy as np
@@ -48,6 +48,10 @@ if __name__ == "__main__":
     for ticker in TICKERS:
         data = pd.read_csv(f"data/processed/{ticker}_close.csv")
         table, lags = property_tables(data)
+        regimes = Path(f"outputs/regimes/{ticker}.csv")
+        if regimes.exists():  # keep the column that regimes.py adds
+            labels = pd.read_csv(regimes).set_index("date").regime
+            table["regime"] = table.window_end.map(labels)
         table.to_csv(out / f"{ticker}.csv", index=False)
         lags.to_csv(out / f"{ticker}_acf.csv", index=False)
         print(f"{ticker}: seasonal {table.seasonal_strength.mean():.2f}, "
