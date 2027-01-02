@@ -16,8 +16,8 @@ if __name__ == "__main__":
         close = data.set_index("date")["close"]
         for horizon in HORIZONS:
             table = run_walk_forward(close, RandomForestModel, horizon)
-            save_predictions(table, "random_forest", ticker, horizon)
-            rows.append({"model": "random_forest", "ticker": ticker,
+            save_predictions(table, "rf", ticker, horizon)
+            rows.append({"model": "rf", "ticker": ticker,
                          "horizon": horizon,
                          **compute_metrics(table.y_true, table.p_up,
                                            table.y_pred)})
