@@ -30,6 +30,7 @@ def backtest(preds, prices, horizon=1, cost_bps=COST_BPS):
     table["gross_return"] = table.position * returns.to_numpy()
     trades = table.position.diff().fillna(table.position).abs()
     table["cost_bps"] = trades * cost_bps
+    table["trade"] = trades.astype(int)
     cost = table.cost_bps / 10_000
     table["net_return"] = (1 - cost) * (1 + table.gross_return) - 1
     table["equity"] = (1 + table.net_return).cumprod()
@@ -50,5 +51,5 @@ def summary(table):
             "buyhold_return": table.buyhold_equity.iloc[-1] - 1,
             "sharpe": sharpe,
             "max_drawdown": (equity / peak - 1).min(),
-            "trades": int((table.cost_bps > 0).sum()),
+            "trades": int(table.trade.sum()),
             "days_invested": table.position.mean()}

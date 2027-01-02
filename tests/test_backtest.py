@@ -34,3 +34,8 @@ def test_never_buying_keeps_the_money():
     assert result["total_return"] == 0
     assert result["trades"] == 0
     assert result["max_drawdown"] == 0
+
+
+def test_trades_are_counted_without_costs():
+    table = backtest(preds(["UP", "DOWN", "DOWN", "UP"]), PRICES, cost_bps=0)
+    assert summary(table)["trades"] == 3
